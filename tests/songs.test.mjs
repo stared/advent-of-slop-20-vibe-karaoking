@@ -33,3 +33,9 @@ test('LRC parsing handles repeats, unordered lines and instrumental gaps', () =>
     { time: 65.2, text: 'Repeat' },
   ])
 })
+
+test('enhanced LRC keeps per-word timing and removes embedded time codes', () => {
+  assert.deepEqual(parseLrc('[01:12.20]<01:12.20>two <01:12.81>words'), [
+    { time: 72.2, text: 'two words', marks: [72.2, 72.81] },
+  ])
+})

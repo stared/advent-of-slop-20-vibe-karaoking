@@ -1,8 +1,10 @@
 # Vibe Karaoking
 
-A Christmas and New Year sing-along. Press play on Wham! or choose another song. Click a lyric to jump to it. Adjust timing moves the lyrics earlier or later and remembers the correction on this device for each video.
+A Christmas and New Year sing-along. Press play on Wham! or choose another song. Click a lyric to jump to it. Sync moves the lyrics earlier or later and remembers the correction on this device for each video.
 
-The player follows the original recording. There is no microphone, scoring, or vocal separation. Pasted links use the video title to search for timed lyrics. Use Find lyrics to correct the artist or title. Different edits can drift, and some songs have no synced lyrics.
+The player follows the original recording. There is no microphone, scoring, or vocal separation. Pasted links use the video title to search for timed lyrics. Use Lyrics to correct the artist or title. Different edits can drift, and some songs have no synced lyrics.
+
+Change room switches between Christmas, Tokyo and Shower without restarting the song. The lyrics alternate between two fixed positions. Each word turns yellow at its cue. Enhanced LRC timestamps take priority. For ordinary line timestamps the app estimates word timing from spelling, so it can differ from the singer.
 
 ## Local development
 
@@ -12,8 +14,8 @@ Run `node --test tests/*.mjs` with the Node version from .nvmrc and `pnpm build`
 
 ## Sources
 
-The [YouTube IFrame API](https://developers.google.com/youtube/iframe_api_reference) plays [Wham!](https://www.youtube.com/watch?v=E8gmARGvPlI), [The Pogues](https://www.youtube.com/watch?v=j9jbdgZidu8), [John Lennon and Yoko Ono](https://www.youtube.com/watch?v=yN4Uu0OlmTg), [José Feliciano](https://www.youtube.com/watch?v=N8NcQzMQN_U) and [ABBA](https://www.youtube.com/watch?v=3Uo0JAUWijM). Timed lyrics come from [LRCLIB](https://lrclib.net/) at playback time. Fonts are [DM Sans](https://fontsource.org/fonts/dm-sans) and [DM Serif Display](https://fontsource.org/fonts/dm-serif-display).
+The [YouTube IFrame API](https://developers.google.com/youtube/iframe_api_reference) plays [Wham!](https://www.youtube.com/watch?v=E8gmARGvPlI), [The Pogues](https://www.youtube.com/watch?v=j9jbdgZidu8), [John Lennon and Yoko Ono](https://www.youtube.com/watch?v=yN4Uu0OlmTg), [José Feliciano](https://www.youtube.com/watch?v=N8NcQzMQN_U) and [ABBA](https://www.youtube.com/watch?v=3Uo0JAUWijM). Timed lyrics come from [LRCLIB](https://lrclib.net/) at playback time. The typeface is [DM Sans](https://fontsource.org/fonts/dm-sans).
 
 ## How it was made
 
-Built with Codex using GPT-6, TypeScript, Vite and an original SVG winter scene. Tested with Playwright in Chrome. Token usage was unavailable.
+Built with Codex using GPT-6, TypeScript, Vite and three generated room scenes, each with a portrait and landscape composition. Christmas and Tokyo use wall-mounted screens. In the shower the video plays on a tablet and the lyrics appear on the glass. Append `#shower`, `#christmas` or `#tokyo` to open a room directly. Tested with Playwright in Chrome. Token usage was unavailable.

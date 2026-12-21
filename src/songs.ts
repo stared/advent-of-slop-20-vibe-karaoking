@@ -33,8 +33,16 @@ export function parseLrc(lrc: string) {
     .split(/\r?\n/)
     .flatMap((line) => {
       const stamp = /\[(\d+):(\d+(?:\.\d+)?)\]/g
-      const text = line.replace(stamp, '').trim()
-      return Array.from(line.matchAll(stamp), (m) => ({ time: Number(m[1]) * 60 + Number(m[2]), text }))
+      const source = line.replace(stamp, '').trim()
+      const inline = /<(\d+):(\d+(?:\.\d+)?)>/g
+      const text = source.replace(inline, '').trim()
+      const times = Array.from(source.matchAll(inline), (m) => Number(m[1]) * 60 + Number(m[2]))
+      const marks = times.length && times.length === text.split(/\s+/).length ? times : undefined
+      return Array.from(line.matchAll(stamp), (m) => ({
+        time: Number(m[1]) * 60 + Number(m[2]),
+        text,
+        ...(marks ? { marks } : {}),
+      }))
     })
     .sort((a, b) => a.time - b.time)
 }

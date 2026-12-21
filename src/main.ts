@@ -1,7 +1,6 @@
-import '@fontsource/dm-serif-display/latin-400-italic.css'
 import '@fontsource-variable/dm-sans'
 import './style.css'
-import './winter'
+import { Lyrics } from './lyrics'
 import { songs, lookup, videoId, type Song, type parseLrc } from './songs'
 
 const el = <T extends HTMLElement = HTMLElement>(selector: string) => document.querySelector<T>(selector)!
@@ -47,7 +46,9 @@ let delay = 0
 let manual = false
 let position = 0
 let started: number | undefined
-let displayed = ''
+const lyricsView = new Lyrics(lines, (t) => seek(t + delay))
+const again = el('#again')
+again.onclick = () => seek(0)
 let timeout: number
 
 function title() {
@@ -58,8 +59,7 @@ function title() {
 
 function changeDelay(value: number) {
   delay = Math.round(value * 10) / 10
-  timing.textContent =
-    'Adjust timing' + (delay ? '  ·  ' + (delay > 0 ? '+' : '') + delay.toFixed(1) + 's' : '')
+  timing.textContent = 'Sync' + (delay ? '  ·  ' + (delay > 0 ? '+' : '') + delay.toFixed(1) + 's' : '')
   try {
     localStorage.setItem('delay:' + song.id, String(delay))
   } catch {
@@ -71,7 +71,7 @@ function changeDelay(value: number) {
 async function lyrics() {
   const request = ++revision
   rows = []
-  displayed = ''
+  again.hidden = true
   cue.textContent = ''
   lines.textContent = 'Finding lyrics…'
   try {
@@ -83,6 +83,7 @@ async function lyrics() {
       lines.textContent = 'No timed lyrics found. Try another artist or title.'
       return
     }
+    lyricsView.load(rows)
     timeline.max = String(Math.ceil(rows.at(-1)!.time + 20))
     render()
   } catch {
@@ -126,31 +127,17 @@ function render() {
     !current?.text || (t - current.time > 6 && (next < 0 || rows[next]!.time - current.time > 10))
   const ended = ready && player!.getPlayerState() === 0
   const first = ended ? -1 : waiting ? next : index
-  const key = first + ':' + waiting + ':' + (manual || ready)
+
   const countdown = first < 0 ? 0 : Math.ceil(rows[first]!.time - t)
-  const label = first < 0 ? 'Outro' : waiting ? 'Sing in ' + countdown + 's' : 'Sing along'
+  const label = first < 0 ? 'Outro' : waiting ? 'Sing in ' + countdown + 's' : ''
   if (cue.textContent !== label) cue.textContent = label
-  if (key === displayed) return
-  displayed = key
-  lines.replaceChildren()
-  if (first < 0) {
-    lines.append(button('Sing again ↺', () => seek(0)))
-    return
-  }
-  const visible = rows
-    .slice(first)
-    .filter((row) => row.text)
-    .slice(0, 3)
-  for (const [i, row] of visible.entries()) {
-    const b = button(row.text, () => seek(row.time + delay))
-    b.className = 'line'
-    b.disabled = !ready && !manual
-    b.title = 'Sing from this line'
-    if (!i && !waiting) b.setAttribute('aria-current', 'true')
-    lines.append(b)
-  }
+
+  if (again.hidden !== first >= 0) again.hidden = first >= 0
+  lyricsView.draw(t, rows[first], waiting, manual || ready)
 }
-setInterval(render, 80)
+// Word changes are discrete. Read the media clock directly so seeks and pauses
+// need no independent animation clock.
+setInterval(render, 50)
 
 function fallback() {
   clearTimeout(timeout)
@@ -230,8 +217,9 @@ function select(id: string) {
   song = { ...(songs.find((s) => s.id === id) || { id, title: 'YouTube video', artist: '' }) }
   revision++
   rows = []
+  again.hidden = true
   cue.textContent = ''
-  lines.textContent = 'Use Find lyrics to enter the song and artist.'
+  lines.textContent = 'Use Lyrics to enter the song and artist.'
   title()
   embed()
   el('#adjust').hidden = true
@@ -278,7 +266,34 @@ el('#query').onsubmit = (e) => {
   title()
   lyrics()
 }
-for (const dialog of [picker, search]) {
+const booths = el<HTMLDialogElement>('#booths')
+el('#rooms').onclick = () => booths.showModal()
+const choices = booths.querySelectorAll<HTMLButtonElement>('button[data-room]')
+function room(id: string) {
+  document.body.dataset.room = id
+  el(id === 'shower' ? '#stage' : '#record').append(cue)
+  for (const choice of choices) choice.setAttribute('aria-pressed', String(choice.dataset.room === id))
+  booths.close()
+  try {
+    localStorage.setItem('karaoke-room', id)
+  } catch {}
+}
+for (const choice of choices) choice.onclick = () => {
+  const id = choice.dataset.room!
+  history.replaceState(null, '', '#' + id)
+  room(id)
+}
+let remembered = 'christmas'
+try {
+  remembered = localStorage.getItem('karaoke-room') || remembered
+} catch {}
+function openRoom() {
+  const requested = location.hash.slice(1)
+  room([...choices].some((choice) => choice.dataset.room === requested) ? requested : remembered)
+}
+openRoom()
+window.addEventListener('hashchange', openRoom)
+for (const dialog of [picker, search, booths]) {
   dialog.querySelector('button')!.onclick = () => dialog.close()
   dialog.onclick = (e) => {
     if (e.target === dialog) dialog.close()
@@ -288,6 +303,7 @@ timing.onclick = () => {
   const panel = el('#adjust')
   panel.hidden = !panel.hidden
   timing.setAttribute('aria-expanded', String(!panel.hidden))
+  if (!panel.hidden) panel.scrollIntoView({ block: 'nearest' })
 }
 for (const b of document.querySelectorAll<HTMLButtonElement>('[data-by]'))
   b.onclick = () => changeDelay(delay + Number(b.dataset.by))

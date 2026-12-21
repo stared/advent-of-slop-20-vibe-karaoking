@@ -23,57 +23,70 @@
   <body>
     <!-- day: the day of December this was made for, 1 to 24. name: the title of that day. -->
     <advent-badge day="20" name="Vibe Karaoking"></advent-badge>
-    <div id="landscape" aria-hidden="true"></div>
-    <header>
-      <strong><span>✦</span> Vibe Karaoking</strong>
+
+    <main>
+      <div class="display">
+        <section id="record">
+          <h1></h1>
+          <p id="artist"></p>
+          <div id="cue"></div>
+          <div id="screen"><div id="player"></div></div>
+          <div id="fallback" hidden>
+            <p id="reason"></p>
+            <a target="_blank" rel="noopener" id="external">Open YouTube ↗</a>
+            <button id="retry">Retry video</button>
+            <p>Start the lyrics when the music starts.</p>
+            <button id="timer">Start lyrics</button>
+            <input
+              type="range"
+              min="0"
+              max="270"
+              step="0.1"
+              value="0"
+              aria-label="Lyrics position"
+              id="timeline"
+            />
+            <output id="elapsed">0:00</output>
+          </div>
+        </section>
+
+        <section id="stage" aria-label="Sing along">
+          <div id="lines"></div>
+          <button id="again" hidden>Sing again ↺</button>
+        </section>
+      </div>
+    </main>
+    <footer class="console">
+      <button id="rooms">
+        <svg viewBox="0 0 24 24"><path d="M3 20V4h18v16zm7 0V4m5 8h1" /></svg><span>Change room</span>
+      </button>
       <button id="choose">
         <svg viewBox="0 0 24 24">
-          <path d="M3 5h12M3 10h8m-8 5h6m8 2V5l5 2" />
+          <path d="M3 5h10M3 10h8m-8 5h6m8 2V5l5 2" />
           <ellipse cx="14" cy="18" rx="3" ry="2.5" /></svg
-        >Change song
+        >Songs
       </button>
+      <div id="tools">
+        <button id="timing" aria-expanded="false">Adjust timing</button>
+        <div id="adjust" hidden>
+          <button data-by="-1">−1</button><button data-by="-0.1">−0.1</button>
+          <button id="reset" title="Reset timing">Reset</button>
+          <button data-by="0.1">+0.1</button><button data-by="1">+1</button>
+          <small>− earlier &nbsp; / &nbsp; + later · seconds</small>
+        </div>
+        <button id="match">Lyrics</button>
+      </div>
       <button id="expand" aria-label="Full screen" title="Full screen">
         <svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6" /></svg>
       </button>
-    </header>
-    <main>
-      <section id="record">
-        <h1></h1>
-        <p id="artist"></p>
-        <div id="screen"><div id="player"></div></div>
-        <div id="fallback" hidden>
-          <p id="reason"></p>
-          <a target="_blank" rel="noopener" id="external">Open YouTube ↗</a>
-          <button id="retry">Retry video</button>
-          <p>Start the lyrics when the music starts.</p>
-          <button id="timer">Start lyrics</button>
-          <input
-            type="range"
-            min="0"
-            max="270"
-            step="0.1"
-            value="0"
-            aria-label="Lyrics position"
-            id="timeline"
-          />
-          <output id="elapsed">0:00</output>
-        </div>
-      </section>
-      <section id="stage" aria-label="Sing along">
-        <div id="cue"></div>
-        <div id="lines"></div>
-        <div id="tools">
-          <button id="timing" aria-expanded="false">Adjust timing</button>
-          <div id="adjust" hidden>
-            <button data-by="-1">−1</button><button data-by="-0.1">−0.1</button>
-            <button id="reset" title="Reset timing">Reset</button>
-            <button data-by="0.1">+0.1</button><button data-by="1">+1</button>
-            <small>− earlier &nbsp; / &nbsp; + later · seconds</small>
-          </div>
-          <button id="match">Find lyrics</button>
-        </div>
-      </section>
-    </main>
+    </footer>
+    <dialog id="booths">
+      <button class="close" aria-label="Close">×</button>
+      <h2>Choose a room</h2>
+      <button data-room="christmas">Christmas</button>
+      <button data-room="tokyo">Tokyo</button>
+      <button data-room="shower">Shower</button>
+    </dialog>
     <dialog id="picker">
       <button class="close" aria-label="Close">×</button>
       <h2>Choose a song</h2>

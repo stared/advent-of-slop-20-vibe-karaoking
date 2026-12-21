@@ -3,36 +3,118 @@
 }
 :root {
   color-scheme: dark;
-  --gold: #ffda8c;
-  --paper: #fff6e6;
+  --accent: #ffdc54;
+  --gold: var(--accent);
+  --paper: #fff;
   font:
     16px 'DM Sans Variable',
     sans-serif;
-  color: var(--paper);
-  background: #09152d;
+  color: white;
+  background: #101010;
 }
 body {
   margin: 0;
-  min-height: 100svh;
-  position: relative;
-  isolation: isolate;
-  padding: 42px 5vw 0;
+  --bar: 60px;
+  --wall: url('/christmas.webp');
+  --top: 16.9%;
+  --height: 52.2%;
+  --width: 62.4%;
 }
-#landscape {
+body[data-room='tokyo'] {
+  --wall: url('/tokyo.webp');
+  --top: 22.2%;
+  --height: 50%;
+  --width: 62%;
+}
+body[data-room='shower'] {
+  --wall: url('/shower.webp');
+}
+main {
+  position: relative;
+  overflow: hidden;
+  height: max(560px, calc(100svh - var(--bar)));
+  container-type: size;
+}
+/* The picture and the live content share the same coordinates on the wall. */
+main:before {
+  content: '';
   position: absolute;
   inset: 0;
-  z-index: -1;
-  overflow: hidden;
-  background:
-    radial-gradient(ellipse at 65% 125%, #bc8d99, transparent 44%),
-    linear-gradient(175deg, #081228, #112648 56%, #375387 89%);
+  background: var(--wall) center/100% 100% no-repeat;
 }
-#valley {
+.display {
   position: absolute;
-  bottom: -1px;
-  left: 0;
+  top: var(--top);
+  left: 50%;
+  transform: translateX(-50%);
+  width: var(--width);
+  height: var(--height);
+  display: grid;
+  grid-template-columns: 37% 1fr;
+  gap: 4%;
+  align-items: center;
+  padding: 0 2.2cqw;
+  container-type: size;
+}
+#record {
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+  grid-template-columns: 1fr;
+  align-content: center;
+}
+#screen {
   width: 100%;
-  max-height: 25vh;
+  height: clamp(200px, 12vw, 65cqh);
+  order: -1;
+  min-width: 0;
+  background: black;
+  margin-bottom: 8px;
+}
+#player {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+h1,
+#artist,
+#cue {
+  margin: 0;
+  font:
+    500 clamp(15px, 2.1cqw, 26px)/1.2 'DM Sans Variable',
+    sans-serif;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#cue {
+  position: absolute;
+  top: 4%;
+  right: 4%;
+  font-variant-numeric: tabular-nums;
+}
+#stage {
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#lines {
+  width: 100%;
+  font-size: 18px;
+}
+#lines:has(.line) {
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  height: 74%;
+  gap: 3cqh;
+}
+#lines > div {
+  display: flex;
+  min-height: 0;
+  align-items: center;
 }
 button,
 a,
@@ -46,250 +128,148 @@ a {
   touch-action: manipulation;
 }
 button {
-  border: 1px solid #ffffff3d;
-  border-radius: 32px;
-  background: #112442cc;
-  padding: 11px 18px;
+  border: 0;
+  background: #292929;
+  border-radius: 6px;
+  padding: 11px 16px;
   font-size: 15px;
-  font-weight: 650;
+  font-weight: 600;
 }
 button:hover {
-  background: #30486b;
-}
-button:active {
-  transform: translateY(1px);
+  background: #414141;
 }
 :focus-visible {
-  outline: 3px solid var(--gold);
-  outline-offset: 3px;
-}
-header,
-header button,
-main,
-#tools,
-#adjust,
-form {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+  outline: 2px solid white;
+  outline-offset: -2px;
 }
 [hidden] {
   display: none !important;
 }
-header {
-  max-width: 1450px;
-  margin: auto;
+button.line {
+  padding: 0;
+  text-align: left;
+  background: none;
+  color: white;
+  width: 100%;
+  font-weight: 700;
+  font-size: clamp(19px, min(4.25cqw, 9.3cqh), 56px);
+  line-height: 1.13;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
 }
-strong,
-h1,
-h2 {
-  font:
-    italic 400 30px/1 'DM Serif Display',
-    Georgia,
-    serif;
-  letter-spacing: -0.03em;
+.line .sung {
+  color: var(--accent);
 }
-strong {
-  margin-right: auto;
-  white-space: nowrap;
+#again {
+  position: absolute;
 }
-strong span,
-#artist,
-#cue,
-a,
-.selected {
-  color: var(--gold);
+.console,
+#adjust,
+form,
+.console button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
-header svg {
+.console {
+  position: relative;
+  height: var(--bar);
+  justify-content: center;
+  padding: 0 2vw;
+  border-top: 1px solid #333;
+  background: #101010;
+}
+#tools {
+  display: contents;
+}
+.console button {
+  background: transparent;
+  min-height: 44px;
+}
+.console button:hover,
+.console button[aria-expanded='true'] {
+  background: #303030;
+}
+.console svg {
   width: 20px;
   height: 20px;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.9;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+#rooms {
+  position: absolute;
+  left: 2vw;
 }
 #expand {
-  padding: 11px;
-}
-main {
-  width: 100%;
-  max-width: 1370px;
-  margin: auto;
-  gap: 7%;
-  min-height: calc(100svh - 90px);
-  padding: 4vh 0 min(23vh, 19vw);
-}
-#record {
-  width: 38%;
-  min-width: 0;
-  text-align: center;
-  flex: none;
-}
-h1 {
-  font-size: clamp(42px, 4.9vw, 76px);
-  margin: 0;
-  text-wrap: balance;
-  overflow-wrap: anywhere;
-}
-#artist,
-#cue {
-  font-weight: 750;
-  font-size: 15px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-}
-#artist {
-  margin: 14px 0 28px;
-}
-#screen,
-#fallback {
-  border-radius: 16px;
-  background: #081226;
-  box-shadow:
-    0 14px 50px #020e2480,
-    0 0 0 1px #ffffff38;
-}
-#screen {
-  width: 100%;
-  aspect-ratio: 16/9;
-  min-height: 200px;
-  overflow: hidden;
-}
-#player {
-  display: block;
-  max-width: 100%;
-  width: 100%;
-  height: 100%;
-  min-height: 200px;
-  border: 0;
-}
-#fallback {
-  padding: 16px;
-}
-#fallback p {
-  margin: 10px auto;
-}
-#fallback button {
-  margin: 4px;
-  padding: 10px;
-}
-#timeline {
-  width: 38%;
-  vertical-align: middle;
-  accent-color: var(--gold);
-}
-#stage {
-  width: 55%;
-  position: relative;
-  min-width: 0;
-}
-#cue {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-size: 13px;
-  margin: 0 0 20px;
-}
-#cue:not(:empty):before {
-  content: '';
-  width: 30px;
-  height: 15px;
-  background: var(--gold);
-  clip-path: polygon(
-    0 35%,
-    10% 35%,
-    10% 65%,
-    0 65%,
-    0 35%,
-    22% 35%,
-    22% 12%,
-    32% 12%,
-    32% 88%,
-    22% 88%,
-    22% 35%,
-    45% 35%,
-    45% 0,
-    55% 0,
-    55% 100%,
-    45% 100%,
-    45% 35%,
-    68% 35%,
-    68% 20%,
-    78% 20%,
-    78% 80%,
-    68% 80%,
-    68% 35%,
-    90% 35%,
-    90% 30%,
-    100% 30%,
-    100% 70%,
-    90% 70%,
-    90% 35%
-  );
-}
-#lines {
-  font-size: 24px;
-  text-wrap: balance;
-}
-.line {
-  display: block;
-  border: 0;
-  background: none !important;
-  text-align: left;
-  border-radius: 6px;
-  padding: 0;
-  line-height: 1.16;
-  font-size: clamp(24px, 2.4vw, 36px);
-  color: #bfcee7;
-  margin: 18px 0;
-  letter-spacing: -0.025em;
-  text-wrap: balance;
-  overflow-wrap: anywhere;
-}
-.line:first-child {
-  color: var(--paper);
-  font-size: clamp(36px, 3.8vw, 60px);
-  font-weight: 800;
-  letter-spacing: -0.04em;
-}
-.line[aria-current] {
-  color: var(--gold);
-}
-.line:nth-child(3) {
-  color: #9aaed1;
-}
-.line:hover {
-  color: white;
-  text-shadow: 0 0 20px #ffffff44;
-}
-#tools {
-  margin-top: 24px;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-#tools button {
-  font-size: 14px;
-  padding: 10px 15px;
-}
-#match {
-  background: none;
-  border-color: transparent;
-  text-decoration: underline;
-  text-underline-offset: 4px;
+  position: absolute;
+  right: 2vw;
 }
 #adjust {
-  order: 3;
+  position: absolute;
+  bottom: 100%;
+  background: #151515;
+  padding: 10px;
+  justify-content: center;
   flex-wrap: wrap;
-  width: 100%;
-  gap: 5px;
+  width: min(342px, 100%);
+  gap: 4px;
 }
 #adjust small {
   width: 100%;
-  color: #c3d3ee;
+  text-align: center;
+}
+#adjust button {
+  padding: 9px;
+}
+#fallback {
+  font-size: 14px;
+  order: -1;
+  max-height: 210px;
+  overflow: auto;
+}
+#fallback p {
+  margin: 6px 0;
+}
+#fallback button {
+  padding: 8px;
+  margin: 2px;
+}
+#timeline {
+  width: 65%;
+}
+#booths [data-room] {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background-size: cover;
+  background-position: center 75%;
+  height: clamp(68px, 16vh, 130px);
+  margin-top: 10px;
+  font-size: 24px;
+  background-color: #888;
+  background-blend-mode: multiply;
+}
+#booths [data-room='christmas'] {
+  background-image: url('/christmas.webp');
+}
+#booths [data-room='tokyo'] {
+  background-image: url('/tokyo.webp');
+}
+#booths [data-room='shower'] {
+  background-image: url('/shower.webp');
+}
+#booths [aria-pressed='true'] {
+  border: 2px solid var(--accent);
+}
+#booths button:hover {
+  filter: brightness(1.3);
+}
+:fullscreen advent-badge {
+  display: none;
 }
 dialog {
-  background: #112442;
+  background: #19191d;
   color: var(--paper);
   padding: 30px;
   border: 1px solid #ffffff40;
@@ -298,7 +278,7 @@ dialog {
   max-height: 90svh;
 }
 dialog::backdrop {
-  background: #040c1ecd;
+  background: #070709bd;
   backdrop-filter: blur(6px);
 }
 h2 {
@@ -319,7 +299,7 @@ input {
   padding: 12px;
   border-radius: 10px;
   border: 1px solid #ffffff45;
-  background: #081832;
+  background: #101013;
 }
 form button,
 #timer {
@@ -352,139 +332,273 @@ form button:hover,
 }
 #playlist small {
   display: block;
-  color: #b1c7e5;
+  color: #ccc;
   font-size: 14px;
 }
 .selected:before {
   content: '♫';
   float: right;
 }
-:fullscreen advent-badge {
-  display: none;
-}
-@media (max-width: 760px) and (orientation: portrait), (max-width: 620px) {
-  body {
-    padding: 40px 5vw 0;
+@media (max-width: 1050px), (max-aspect-ratio: 6/5) {
+  main:before {
+    left: -20%;
+    right: -20%;
   }
-  strong {
-    font-size: clamp(18px, 5.3vw, 26px);
-  }
-  header {
-    gap: 6px;
-  }
-  header button {
-    font-size: 13px;
-    padding: 10px;
-  }
-  #choose svg {
-    display: none;
-  }
-  #expand {
-    padding: 9px;
-  }
-  main {
-    flex-direction: column;
-    justify-content: flex-start;
-    padding: 24px 0 130px;
-    gap: 25px;
-    min-height: auto;
-  }
-  #record,
-  #stage {
-    width: min(100%, 480px);
-  }
-  h1 {
-    font-size: clamp(33px, 10vw, 46px);
-  }
-  #artist {
-    margin: 6px auto 16px;
-    font-size: 12px;
-  }
-  #cue {
-    margin-bottom: 10px;
-    font-size: 11px;
-  }
-  .line {
-    font-size: 21px;
-    margin: 10px 0;
-  }
-  .line:first-child {
-    font-size: clamp(27px, 7vw, 34px);
-  }
-  #tools {
-    margin-top: 16px;
-  }
-  #tools button {
-    padding: 10px;
-  }
-  #valley {
-    width: 780px;
-    left: auto;
-    right: -20px;
-  }
-  dialog {
-    padding: 24px 18px;
+  .display {
+    width: calc(var(--width) * 1.4);
+    padding: 0 3cqw;
   }
 }
-@media (max-height: 600px) and (min-width: 621px) {
+@media (min-width: 700px) and (max-height: 570px) {
   body {
-    padding: 30px 3vw 0;
+    --bar: 50px;
   }
   main {
-    gap: 4%;
-    min-height: auto;
-    padding: 8px 0 60px;
+    height: max(318px, calc(100svh - var(--bar)));
   }
-  h1 {
-    font-size: 30px;
+  main:before {
+    top: -31%;
+    bottom: -31%;
   }
-  #artist,
-  #cue {
-    margin: 6px 0;
-    font-size: 11px;
+  .display {
+    top: calc(var(--top) * 1.62 - 31%);
+    height: calc(var(--height) * 1.62);
   }
-  .line {
-    font-size: 18px;
-    margin: 8px 0;
+  body[data-room='christmas'] main:before {
+    top: -20%;
+    bottom: -42%;
   }
-  .line:first-child {
-    font-size: 26px;
-  }
-  #tools {
-    margin-top: 12px;
-  }
-  #valley {
-    max-height: 16vh;
+  body:not([data-room='tokyo']) .display {
+    top: calc(var(--top) * 1.62 - 20%);
   }
   #screen {
     height: 200px;
+    margin-bottom: 0;
+  }
+  #artist,
+  h1 {
+    font-size: 14px;
+  }
+}
+@media (max-width: 699px), (max-aspect-ratio: 4/5) {
+  body {
+    --bar: 54px;
+    --wall: url('/christmas-portrait.webp');
+    --top: 11.5%;
+    --height: 69%;
+    --width: 76%;
+  }
+  body[data-room='tokyo'] {
+    --wall: url('/tokyo-portrait.webp');
+    --top: 12.4%;
+    --height: 69.5%;
+    --width: 81%;
+  }
+  body[data-room='shower'] {
+    --wall: url('/shower-portrait.webp');
+  }
+  main {
+    height: max(586px, calc(100svh - var(--bar)));
+  }
+  main:before {
+    inset: 0;
+  }
+  .display {
+    width: var(--width);
+    height: var(--height);
+    top: var(--top);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0;
+    padding: 10px 2cqw;
+  }
+  #record {
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+    max-width: 440px;
+  }
+  #screen,
+  #fallback {
+    width: 100%;
+    height: clamp(200px, 39cqh, 285px);
+    margin-bottom: 4px;
+  }
+  h1 {
+    flex: 1;
+  }
+  #artist {
+    max-width: 42%;
+  }
+  #cue {
+    position: static;
+    width: 100%;
+    height: 19px;
+    text-align: center;
+  }
+  #stage {
+    width: 100%;
+    flex: 1;
+    min-height: 0;
+  }
+  #lines:has(.line) {
+    height: 100%;
+    gap: 1cqh;
+  }
+  button.line {
+    font-size: clamp(17px, min(8cqw, 4.7cqh), 33px);
+  }
+  .console {
+    gap: 2px;
+    justify-content: space-evenly;
+  }
+  .console button {
+    padding: 7px;
+    font-size: 14px;
+  }
+  #rooms,
+  #expand {
+    position: static;
+  }
+  #choose svg,
+  #rooms svg {
+    display: none;
+  }
+}
+@media (max-width: 360px) {
+  main:before {
+    inset: 0 -4%;
+  }
+  .display {
+    width: calc(var(--width) * 1.08);
+  }
+}
+@media (max-width: 415px) {
+  .console button {
+    font-size: 13px;
+    padding: 5px;
+  }
+  #rooms,
+  #timing {
+    max-width: 64px;
   }
 }
 
-@media (min-width: 761px) and (min-height: 601px) {
-  #stage {
-    min-height: clamp(325px, 27vw, 415px);
-  }
-  #lines {
-    min-height: clamp(220px, 19vw, 300px);
+/* Looking out through the shower glass. The shelf holds the video only. */
+[data-room='shower'] main:before {
+  inset: 0;
+  /* Keep the shelf and speaker aligned when the embed reaches its minimum size. */
+  background-position: 24.6% 50%;
+  background-size: max(100%, 980px) max(100%, 800px);
+}
+[data-room='shower'] .display {
+  position: absolute;
+  inset: 0;
+  transform: none;
+  width: 100%;
+  height: 100%;
+  display: block;
+  padding: 0;
+}
+[data-room='shower'] #record {
+  position: absolute;
+  left: 24.6%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: max(200px, 20.8%);
+  height: max(200px, 25%);
+  display: block;
+  border-radius: 4px;
+  background: #080808;
+  box-shadow:
+    0 0 0 5px #090909,
+    0 0 0 6px #826746,
+    0 5px 8px #0009;
+}
+[data-room='shower'] #screen,
+[data-room='shower'] #fallback {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+}
+[data-room='shower'] #fallback {
+  padding: 10px;
+}
+[data-room='shower'] #stage {
+  position: absolute;
+  left: 47%;
+  width: 47%;
+  top: 19%;
+  height: 62%;
+}
+[data-room='shower'] button.line {
+  font-size: clamp(21px, min(3.35cqw, 6cqh), 62px);
+}
+[data-room='shower'] #cue {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: auto;
+}
+[data-room='shower'] :is(h1, #artist) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+@media (min-width: 700px) and (max-height: 570px) {
+  [data-room='shower'] #stage {
+    top: 12%;
+    height: 76%;
   }
 }
-@media (max-width: 359px) {
-  header button {
-    font-size: 12px;
-    padding: 9px 7px;
+@media (max-width: 699px), (max-aspect-ratio: 4/5) {
+  [data-room='shower'] main:before {
+    background-size: 100% 100%;
   }
-  header {
-    gap: 4px;
+  [data-room='shower'] #record {
+    top: auto;
+    transform: translateX(-50%);
+    left: 51%;
+    width: 68%;
+    height: max(200px, 28%);
+    bottom: 60.5%;
+    max-width: none;
   }
-  strong {
-    font-size: 16px;
+  [data-room='shower'] #stage {
+    left: 11%;
+    width: 78%;
+    top: 49%;
+    height: 47%;
   }
-  #expand {
-    padding: 7px;
+  [data-room='shower'] #lines:has(.line) {
+    height: 89%;
   }
-  #tools button {
-    font-size: 13px;
-    padding: 10px 7px;
+  [data-room='shower'] button.line {
+    font-size: clamp(18px, min(6.6cqw, 3.8cqh), 42px);
   }
+  [data-room='shower'] #cue {
+    top: -1%;
+    height: auto;
+  }
+}
+
+/* Ink on the light tiles uses the same two states as the dark TV screens. */
+[data-room='shower'] #stage,
+[data-room='shower'] button.line {
+  color: #10191c;
+}
+[data-room='shower'] .sung {
+  color: #92204c;
+}
+[data-room='shower'] #stage :focus-visible {
+  outline-color: #10191c;
+}
+[data-room='shower'] #stage button:not(.line) {
+  color: white;
 }
