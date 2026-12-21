@@ -1,32 +1,19 @@
-# My Advent of AI Slop entry
+# Vibe Karaoking
 
-A template for [Advent of AI Slop](https://advent-of-slop.quesma.com): one small web page a day, 1 to 24 December
-2026, built with any AI tool and published on your own GitHub Pages. One copy of this template per day.
+A Christmas and New Year sing-along. Press play on Wham! or choose another song. Click a lyric to jump to it. Adjust timing moves the lyrics earlier or later and remembers the correction on this device for each video.
 
-1. **Use this template** (the green button above) to make your own copy. Owner: you. Visibility: public. Name: the
-   one shown behind the day's door, such as `advent-of-slop-01-living-fishtank`.
-2. Switch on publishing, as below.
-3. Tell your coding agent what you want to build, and give it the instructions shown next to the day's idea.
+The player follows the original recording. There is no microphone, scoring, or vocal separation. Pasted links use the video title to search for timed lyrics. Use Find lyrics to correct the artist or title. Different edits can drift, and some songs have no synced lyrics.
 
-## Publishing
+## Local development
 
-Every push to `main` publishes the page at `https://<you>.github.io/<repository>/`. GitHub needs it switched on
-once per repository:
+Run `pnpm install`, then `pnpm dev`. Use the printed localhost address. In local Chrome tests the numeric loopback address triggered YouTube error 150 on the music videos. If embedding fails, open the recording separately and start the lyric timer manually.
 
-- **Settings > Pages > Source: GitHub Actions**
-- or, with the GitHub CLI: `gh api -X POST "repos/{owner}/{repo}/pages" -f build_type=workflow`
+Run `node --test tests/*.mjs` with the Node version from .nvmrc and `pnpm build` for the production bundle. GitHub Actions publishes dist on pushes to main.
 
-If a "Publish" run failed before that, open it in the **Actions** tab and press **Re-run all jobs**.
+## Sources
 
-## More
+The [YouTube IFrame API](https://developers.google.com/youtube/iframe_api_reference) plays [Wham!](https://www.youtube.com/watch?v=E8gmARGvPlI), [The Pogues](https://www.youtube.com/watch?v=j9jbdgZidu8), [John Lennon and Yoko Ono](https://www.youtube.com/watch?v=yN4Uu0OlmTg), [José Feliciano](https://www.youtube.com/watch?v=N8NcQzMQN_U) and [ABBA](https://www.youtube.com/watch?v=3Uo0JAUWijM). Timed lyrics come from [LRCLIB](https://lrclib.net/) at playback time. Fonts are [DM Sans](https://fontsource.org/fonts/dm-sans) and [DM Serif Display](https://fontsource.org/fonts/dm-serif-display).
 
-Step by step, from no GitHub account at all: [how to start](https://advent-of-slop.quesma.com/start/).
+## How it was made
 
-It is Vite and TypeScript with pnpm, and a workflow that publishes every push to `main`. What you build is yours
-to choose. Details for you and your agent: [AGENTS.md](AGENTS.md).
-
-```sh
-pnpm install
-pnpm dev      # http://localhost:5173/
-pnpm build
-```
+Built with Codex using GPT-6, TypeScript, Vite and an original SVG winter scene. Tested with Playwright in Chrome. Token usage was unavailable.
