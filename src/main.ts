@@ -1,5 +1,6 @@
 import '@fontsource-variable/dm-sans'
 import './style.css'
+import { condensation } from './condensation'
 import { Lyrics } from './lyrics'
 import { songs, lookup, videoId, type Song, type parseLrc } from './songs'
 
@@ -269,18 +270,11 @@ el('#query').onsubmit = (e) => {
 const booths = el<HTMLDialogElement>('#booths')
 el('#rooms').onclick = () => booths.showModal()
 const choices = booths.querySelectorAll<HTMLButtonElement>('button[data-room]')
-let bath: Promise<() => void> | undefined
+let updateGlass: (() => void) | undefined
 function room(id: string) {
   document.body.dataset.room = id
-  if (id === 'shower') {
-    bath ??= import('./bathroom')
-      .then((module) => module.bathroom(el('main')))
-      .catch((err) => {
-        console.warn('Using the still shower scene', err)
-        return () => {}
-      })
-    bath.then((render) => render())
-  }
+  if (id === 'shower') updateGlass ??= condensation(el('main'))
+  updateGlass?.()
   el(id === 'shower' ? '#stage' : '#record').append(cue)
   for (const choice of choices) choice.setAttribute('aria-pressed', String(choice.dataset.room === id))
   booths.close()

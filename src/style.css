@@ -488,121 +488,133 @@ form button:hover,
   }
 }
 
-/* The live model and its still fallback use identical mirror bounds. */
-[data-room='shower'] main::before {
+/* Looking out through the shower glass. The shelf holds the video only. */
+[data-room='shower'] main:before {
   inset: 0;
+  /* Keep the shelf and speaker aligned when the embed reaches its minimum size. */
+  background-position: 24.6% 50%;
+  background-size: max(100%, 980px) max(100%, 800px);
+}
+[data-room='shower'] .display {
+  position: absolute;
+  inset: 0;
+  transform: none;
+  width: 100%;
+  height: 100%;
+  display: block;
+  padding: 0;
+}
+[data-room='shower'] #record {
+  position: absolute;
+  left: 24.6%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: max(200px, 20.8%);
+  height: max(200px, 25%);
+  display: block;
+  border-radius: 4px;
+  background: #080808;
+  box-shadow:
+    0 0 0 5px #090909,
+    0 0 0 6px #826746,
+    0 5px 8px #0009;
+}
+[data-room='shower'] #screen,
+[data-room='shower'] #fallback {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+}
+[data-room='shower'] #fallback {
+  padding: 10px;
+}
+[data-room='shower'] #stage {
+  position: absolute;
+  left: 47%;
+  width: 47%;
+  top: 19%;
+  height: 62%;
+}
+[data-room='shower'] button.line {
+  font-size: clamp(21px, min(3.35cqw, 6cqh), 62px);
+}
+[data-room='shower'] #cue {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: auto;
 }
 [data-room='shower'] :is(h1, #artist) {
   position: absolute;
   width: 1px;
   height: 1px;
-  overflow: hidden;
   clip-path: inset(50%);
 }
-[data-room='shower'] #fallback {
-  padding: 10px;
-}
 @media (min-width: 700px) and (max-height: 570px) {
-  body[data-room='shower'] {
-    --wall: url('/bath/wide.webp');
+  [data-room='shower'] #stage {
+    top: 12%;
+    height: 76%;
   }
 }
-#vanity {
-  display: none;
-  touch-action: none;
+@media (max-width: 699px), (max-aspect-ratio: 4/5) {
+  [data-room='shower'] main:before {
+    background-size: 100% 100%;
+  }
+  [data-room='shower'] #record {
+    top: auto;
+    transform: translateX(-50%);
+    left: 51%;
+    width: 68%;
+    height: max(200px, 28%);
+    bottom: 60.5%;
+    max-width: none;
+  }
+  [data-room='shower'] #stage {
+    left: 11%;
+    width: 78%;
+    top: 49%;
+    height: 47%;
+  }
+  [data-room='shower'] #lines:has(.line) {
+    height: 89%;
+  }
+  [data-room='shower'] button.line {
+    font-size: clamp(18px, min(6.6cqw, 3.8cqh), 42px);
+  }
+  [data-room='shower'] #cue {
+    top: -1%;
+    height: auto;
+  }
 }
-[data-room='shower'] .modeled::before {
-  display: none;
+
+/* Ink on the light tiles uses the same two states as the dark TV screens. */
+[data-room='shower'] #stage,
+[data-room='shower'] button.line {
+  color: #10191c;
 }
-[data-room='shower'] main.modeled #vanity {
-  display: block;
+[data-room='shower'] .sung {
+  color: #92204c;
+}
+[data-room='shower'] #stage :focus-visible {
+  outline-color: #10191c;
+}
+[data-room='shower'] #stage button:not(.line) {
+  color: white;
+}
+
+#condensation {
+  display: none;
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
+  pointer-events: none;
+  backdrop-filter: blur(3px);
+  mask-image:
+    linear-gradient(to right, #000, transparent 19%, transparent 84%, #000),
+    linear-gradient(to bottom, #000, transparent 23%, transparent 76%, #000);
 }
-[data-room='shower'] main .display {
-  transform: none;
-  top: 15%;
-  left: 15.5%;
-  width: 69%;
-  height: 59%;
-  display: grid;
-  grid-template-columns: 37% 1fr;
-  gap: 5%;
-  padding: 0 3cqw;
-}
-[data-room='shower'] main #record {
-  position: static;
-  transform: none;
-  width: 100%;
-  height: auto;
-  background: none;
-  box-shadow: none;
-}
-[data-room='shower'] main #screen {
-  height: clamp(200px, 13vw, 64cqh);
-}
-[data-room='shower'] main #stage {
-  position: static;
-  width: 100%;
-  height: 100%;
-  color: white;
-}
-[data-room='shower'] main #cue {
-  position: absolute;
-  top: 5%;
-  left: 47%;
-  text-align: left;
-}
-[data-room='shower'] main button.line {
-  color: white;
-  font-size: clamp(19px, min(4.05cqw, 8.35cqh), 56px);
-}
-[data-room='shower'] main .sung {
-  color: var(--accent);
-}
-[data-room='shower'] main #stage :focus-visible {
-  outline-color: white;
-}
-@media (min-width: 700px) and (max-height: 570px) {
-  [data-room='shower'] main .display {
-    width: 75%;
-    left: 12.5%;
-    top: 11.2%;
-    height: 79.6%;
-  }
-}
-@media (max-width: 699px), (max-aspect-ratio: 4/5) {
-  [data-room='shower'] main .display {
-    left: 6.5%;
-    width: 87%;
-    height: 73.6%;
-    top: 9.8%;
-    display: flex;
-    gap: 0;
-    padding: 3cqh 4cqw;
-  }
-  [data-room='shower'] main #record {
-    max-width: 100%;
-    flex: none;
-  }
-  [data-room='shower'] main #screen {
-    height: clamp(200px, 42cqh, 330px);
-  }
-  [data-room='shower'] main #stage {
-    position: relative;
-    inset: auto;
-    min-height: 0;
-    flex: 1;
-    padding-top: 20px;
-  }
-  [data-room='shower'] main #cue {
-    top: 1%;
-    left: 0;
-    text-align: center;
-  }
-  [data-room='shower'] main button.line {
-    font-size: clamp(17px, min(7.7cqw, 4.5cqh), 34px);
-  }
+[data-room='shower'] #condensation {
+  display: block;
 }
