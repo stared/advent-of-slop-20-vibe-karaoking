@@ -92,6 +92,7 @@ h1,
   position: absolute;
   top: 4%;
   right: 4%;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 #stage {
@@ -197,16 +198,9 @@ form,
   stroke: currentColor;
   stroke-width: 1.8;
 }
-#rooms {
-  position: absolute;
-  left: 2vw;
-}
-#expand {
-  position: absolute;
-  right: 2vw;
-}
 #adjust {
   position: absolute;
+  right: 0;
   bottom: 100%;
   background: #151515;
   padding: 10px;
@@ -238,32 +232,44 @@ form,
 #timeline {
   width: 65%;
 }
-#booths [data-room] {
-  display: block;
-  width: 100%;
-  text-align: left;
-  background-size: cover;
-  background-position: center 75%;
-  height: clamp(68px, 16vh, 130px);
-  margin-top: 10px;
-  font-size: 24px;
-  background-color: #888;
-  background-blend-mode: multiply;
+#rooms {
+  display: flex;
+  gap: 4px;
+  margin-right: auto;
 }
-#booths [data-room='christmas'] {
-  background-image: url('/christmas.webp');
+#rooms button {
+  padding: 4px 10px;
 }
-#booths [data-room='tokyo'] {
-  background-image: url('/tokyo.webp');
+#rooms button::before {
+  content: '';
+  width: 48px;
+  height: 32px;
+  border-radius: 4px;
+  background: var(--thumbnail) left center / auto 160%;
 }
-#booths [data-room='shower'] {
-  background-image: url('./assets/shower.webp');
+#rooms [data-room='christmas'] {
+  --thumbnail: url('/christmas.webp');
 }
-#booths [aria-pressed='true'] {
-  border: 2px solid var(--accent);
+#rooms [data-room='tokyo'] {
+  --thumbnail: url('/tokyo.webp');
 }
-#booths button:hover {
+#rooms [data-room='christmas']::before {
+  background-size: auto 365%;
+  filter: brightness(1.35);
+}
+#rooms [data-room='tokyo']::before {
+  background-size: auto 285%;
+  background-position: right top;
   filter: brightness(1.3);
+}
+#rooms [data-room='shower'] {
+  --thumbnail: url('./assets/shower.webp');
+}
+#rooms [aria-pressed='true'] {
+  color: var(--accent);
+}
+#rooms [aria-pressed='true']::before {
+  box-shadow: 0 0 0 2px var(--accent);
 }
 :fullscreen advent-badge {
   display: none;
@@ -368,7 +374,7 @@ form button:hover,
     top: -20%;
     bottom: -42%;
   }
-  body:not([data-room='tokyo']) .display {
+  body[data-room='christmas'] .display {
     top: calc(var(--top) * 1.62 - 20%);
   }
   #screen {
@@ -452,22 +458,6 @@ form button:hover,
   button.line {
     font-size: clamp(17px, min(8cqw, 4.7cqh), 33px);
   }
-  .console {
-    gap: 2px;
-    justify-content: space-evenly;
-  }
-  .console button {
-    padding: 7px;
-    font-size: 14px;
-  }
-  #rooms,
-  #expand {
-    position: static;
-  }
-  #choose svg,
-  #rooms svg {
-    display: none;
-  }
 }
 @media (max-width: 360px) {
   main:before {
@@ -477,21 +467,61 @@ form button:hover,
     width: calc(var(--width) * 1.08);
   }
 }
-@media (max-width: 415px) {
-  .console button {
-    font-size: 13px;
-    padding: 5px;
+@media (max-width: 860px) {
+  .console,
+  #rooms {
+    gap: 0;
   }
-  #rooms,
-  #timing {
-    max-width: 64px;
+  .console button,
+  #rooms button {
+    padding: 3px 1vw;
+    font-size: 14px;
   }
 }
-
+@media (max-width: 700px) {
+  .console {
+    padding: 0 1vw;
+    justify-content: space-between;
+  }
+  #rooms {
+    margin: 0;
+  }
+  #rooms button {
+    flex-direction: column;
+    gap: 3px;
+  }
+  #rooms button::before {
+    width: 38px;
+    height: 23px;
+  }
+  #choose svg {
+    display: none;
+  }
+  .console button,
+  #rooms button {
+    font-size: clamp(11px, 3.25vw, 14px);
+    min-width: 10vw;
+  }
+  #rooms button {
+    min-width: 14vw;
+  }
+  #timing {
+    max-width: 14vw;
+  }
+  #expand {
+    min-width: 9vw;
+    justify-content: center;
+  }
+}
 /* Looking out through the shower glass. The shelf holds the video only. */
 [data-room='shower'] main:before {
   inset: 0;
-  /* Keep the shelf and speaker aligned when the embed reaches its minimum size. */
+  /* Keep the shelf and tablet aligned when the embed reaches its minimum size. */
+  filter: contrast(1.05) saturate(0.93);
+  background-image:
+    radial-gradient(ellipse 42% 85% at 15% 21%, #ed91462b, transparent),
+    linear-gradient(98deg, #2913082e 2%, #351e104d 29%, #102e2be8 49%, #092524ed), var(--wall);
+  background-blend-mode: soft-light, multiply, normal;
   background-position: 24.6% 50%;
   background-size: max(100%, 980px) max(100%, 800px);
 }
@@ -509,14 +539,14 @@ form button:hover,
   left: 24.6%;
   top: 50%;
   transform: translate(-50%, -50%);
-  width: max(200px, 20.8%);
-  height: max(200px, 25%);
+  width: max(200px, 20%);
+  height: max(200px, 24%);
   display: block;
   border-radius: 4px;
-  background: #080808;
+  background: transparent;
   box-shadow:
-    0 0 0 5px #090909,
-    0 0 0 6px #826746,
+    0 0 0 3px #101111,
+    0 0 0 4px #826746,
     0 5px 8px #0009;
 }
 [data-room='shower'] #screen,
@@ -544,6 +574,9 @@ form button:hover,
   top: 0;
   left: 0;
   right: auto;
+  text-align: left;
+  overflow: visible;
+  font-size: clamp(16px, min(2.4cqw, 4.3cqh), 44px);
 }
 [data-room='shower'] :is(h1, #artist) {
   position: absolute;
@@ -560,14 +593,17 @@ form button:hover,
 @media (max-width: 699px), (max-aspect-ratio: 4/5) {
   [data-room='shower'] main:before {
     background-size: 100% 100%;
+    background-image:
+      radial-gradient(ellipse 55% 40% at 10% 12%, #ffb56962, transparent),
+      linear-gradient(#26140938, #4026134a 36%, #112f2be4 48%, #112824ec), var(--wall);
   }
   [data-room='shower'] #record {
     top: auto;
     transform: translateX(-50%);
     left: 51%;
-    width: 68%;
-    height: max(200px, 28%);
-    bottom: 60.5%;
+    width: 65%;
+    height: max(200px, 27%);
+    bottom: min(60.5%, calc(100% - 242px));
     max-width: none;
   }
   [data-room='shower'] #stage {
@@ -585,36 +621,59 @@ form button:hover,
   [data-room='shower'] #cue {
     top: -1%;
     height: auto;
+    font-size: clamp(16px, min(4.8cqw, 2.8cqh), 30px);
   }
 }
 
-/* Ink on the light tiles uses the same two states as the dark TV screens. */
-[data-room='shower'] #stage,
+/* The projector is outside the scene. Light falls directly onto the tiled wall. */
+[data-room='shower'] #stage::before {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  inset: -6% -3%;
+  background: radial-gradient(ellipse at 45% 48%, #c3f5ff1c, #e1faff0b 65%, transparent);
+  filter: blur(14px);
+}
+[data-room='shower'] #lines {
+  position: relative;
+}
+[data-room='shower'] :is(#lines, #cue) {
+  color: #e7f2ef;
+  text-shadow: 0 0 0.22em #dcfbffa1;
+  filter: blur(clamp(0.55px, 0.067vw, 1.15px));
+  mix-blend-mode: screen;
+}
 [data-room='shower'] button.line {
-  color: #10191c;
+  color: inherit;
 }
 [data-room='shower'] .sung {
-  color: #92204c;
-}
-[data-room='shower'] #stage :focus-visible {
-  outline-color: #10191c;
-}
-[data-room='shower'] #stage button:not(.line) {
-  color: white;
+  text-shadow: 0 0 0.23em #ffcd458f;
 }
 
+/* Moisture passes pointer input through to the player. */
+#tablet-glass,
 #condensation {
   display: none;
   position: absolute;
+  pointer-events: none;
+}
+[data-room='shower'] #condensation,
+[data-room='shower'] #screen:not([hidden]) ~ #tablet-glass {
+  display: block;
   inset: 0;
   width: 100%;
   height: 100%;
-  pointer-events: none;
-  backdrop-filter: blur(3px);
-  mask-image:
-    linear-gradient(to right, #000, transparent 19%, transparent 84%, #000),
-    linear-gradient(to bottom, #000, transparent 23%, transparent 76%, #000);
 }
-[data-room='shower'] #condensation {
-  display: block;
+#tablet-glass {
+  backdrop-filter: blur(0.65px);
+  mask-image: linear-gradient(black 74%, #0003 96%);
+}
+#record:is(:hover, :focus-within) #tablet-glass {
+  opacity: 0.48;
+  backdrop-filter: none;
+}
+[data-room='shower'] #screen,
+[data-room='shower'] #fallback {
+  position: relative;
+  background: #0d0e0e;
 }

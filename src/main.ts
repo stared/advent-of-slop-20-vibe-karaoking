@@ -267,9 +267,7 @@ el('#query').onsubmit = (e) => {
   title()
   lyrics()
 }
-const booths = el<HTMLDialogElement>('#booths')
-el('#rooms').onclick = () => booths.showModal()
-const choices = booths.querySelectorAll<HTMLButtonElement>('button[data-room]')
+const choices = el('#rooms').querySelectorAll<HTMLButtonElement>('button[data-room]')
 let updateGlass: (() => void) | undefined
 function room(id: string) {
   document.body.dataset.room = id
@@ -277,10 +275,6 @@ function room(id: string) {
   updateGlass?.()
   el(id === 'shower' ? '#stage' : '#record').append(cue)
   for (const choice of choices) choice.setAttribute('aria-pressed', String(choice.dataset.room === id))
-  booths.close()
-  try {
-    localStorage.setItem('karaoke-room', id)
-  } catch {}
 }
 for (const choice of choices)
   choice.onclick = () => {
@@ -288,17 +282,13 @@ for (const choice of choices)
     history.replaceState(null, '', '#' + id)
     room(id)
   }
-let remembered = 'christmas'
-try {
-  remembered = localStorage.getItem('karaoke-room') || remembered
-} catch {}
 function openRoom() {
   const requested = location.hash.slice(1)
-  room([...choices].some((choice) => choice.dataset.room === requested) ? requested : remembered)
+  room([...choices].some((choice) => choice.dataset.room === requested) ? requested : 'shower')
 }
 openRoom()
 window.addEventListener('hashchange', openRoom)
-for (const dialog of [picker, search, booths]) {
+for (const dialog of [picker, search]) {
   dialog.querySelector('button')!.onclick = () => dialog.close()
   dialog.onclick = (e) => {
     if (e.target === dialog) dialog.close()

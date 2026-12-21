@@ -4,7 +4,7 @@ A Christmas and New Year sing-along. Press play on Wham! or choose another song.
 
 The player follows the original recording. There is no microphone, scoring, or vocal separation. Pasted links use the video title to search for timed lyrics. Use Lyrics to correct the artist or title. Different edits can drift, and some songs have no synced lyrics.
 
-Change room switches between Christmas, Tokyo and Shower without restarting the song. The lyrics alternate between two fixed positions. Each word changes color at its cue. Enhanced LRC timestamps take priority. For ordinary line timestamps the app estimates word timing from spelling, so it can differ from the singer.
+The page opens in Shower. Select Shower, Tokyo or Christmas in the bottom bar to switch rooms without restarting the song. The lyrics alternate between two fixed positions. Each word changes color at its cue. Enhanced LRC timestamps take priority. For ordinary line timestamps the app estimates word timing from spelling, so it can differ from the singer.
 
 ## Local development
 
@@ -18,4 +18,4 @@ The [YouTube IFrame API](https://developers.google.com/youtube/iframe_api_refere
 
 ## How it was made
 
-Built with Codex using GPT-6, TypeScript, Vite and three generated room scenes, each with a portrait and landscape composition. Christmas and Tokyo use wall-mounted screens. In the shower the video plays on a tablet and the lyrics appear on the glass. A canvas simulates mist and droplets near the edges. Reduced-motion mode keeps them still. Append `#shower`, `#christmas` or `#tokyo` to open a room directly. Tested with Playwright in Chrome. Token usage was unavailable.
+Built with Codex using GPT-6, TypeScript, Vite and three generated room scenes, each with a portrait and landscape composition. Christmas and Tokyo use wall-mounted screens. In the shower the video plays on a tablet and the lyrics appear on the tiled wall. Two canvases simulate steam and droplets on the shower glass and tablet. Reduced-motion mode keeps them still. Append `#shower`, `#christmas` or `#tokyo` to open a room directly. Tested with Playwright in Chrome. Token usage was unavailable.

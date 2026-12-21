@@ -1,4 +1,4 @@
-// The glass sits between the bathroom and the interactive player and lyrics.
+// The room and the tablet have separate glass surfaces.
 // Only the drifting mist and a few slipping drops need to be redrawn.
 export function condensation(main: HTMLElement) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
@@ -8,22 +8,80 @@ export function condensation(main: HTMLElement) {
   const ctx = canvas.getContext('2d')
   if (!ctx) return () => {}
   main.prepend(canvas)
+  // Keep this sibling intact when the player is rebuilt.
+  const tablet = document.createElement('canvas')
+  tablet.id = 'tablet-glass'
+  tablet.setAttribute('aria-hidden', 'true')
+  main.querySelector('#record')!.append(tablet)
+  const screenGlass = tablet.getContext('2d')!
+  const beads = document.createElement('canvas')
+  const film = beads.getContext('2d')!
+  let tw = 0,
+    th = 0
 
-  // Combine several scales of noise to get soft, irregular mist.
+  // Tileable value noise. Distort it with a second, slower field so the
+  // steam curls and disperses while rising instead of sliding as a sheet.
+  const field = new Float32Array(256 * 256)
+  const smooth = (v: number) => v * v * (3 - 2 * v)
+  for (const n of [4, 8, 16, 32, 64]) {
+    const values = Float32Array.from({ length: n * n }, () => Math.random() - 0.5)
+    const at = (x: number, y: number) => values[(y % n) * n + (x % n)]!
+    for (let i = 0; i < field.length; i++) {
+      const u = ((i % 256) * n) / 256,
+        v = (Math.floor(i / 256) * n) / 256
+      const x = Math.floor(u),
+        y = Math.floor(v)
+      const fx = smooth(u - x),
+        fy = smooth(v - y)
+      const top = at(x, y) * (1 - fx) + at(x + 1, y) * fx
+      const bottom = at(x, y + 1) * (1 - fx) + at(x + 1, y + 1) * fx
+      field[i] = field[i]! + ((top * (1 - fy) + bottom * fy) * 2) / Math.sqrt(n)
+    }
+  }
+  function sample(x: number, y: number) {
+    const ix = Math.floor(x),
+      iy = Math.floor(y)
+    const fx = x - ix,
+      fy = y - iy
+    const l = ix & 255,
+      r = (ix + 1) & 255,
+      top = (iy & 255) * 256,
+      bottom = ((iy + 1) & 255) * 256
+    return (
+      (field[top + l]! * (1 - fx) + field[top + r]! * fx) * (1 - fy) +
+      (field[bottom + l]! * (1 - fx) + field[bottom + r]! * fx) * fy
+    )
+  }
   const mist = document.createElement('canvas')
-  mist.width = mist.height = 384
   const fog = mist.getContext('2d')!
-  const octave = document.createElement('canvas')
-  const noise = octave.getContext('2d')!
-  for (const n of [5, 10, 20, 40, 80]) {
-    octave.width = octave.height = n
-    for (let x = 0; x < n; x++)
-      for (let y = 0; y < n; y++) {
-        noise.fillStyle = 'rgba(255,249,235,' + Math.random() ** 3 + ')'
-        noise.fillRect(x, y, 1, 1)
+  let vapor: ImageData
+  const portraitMode = matchMedia('(max-width:699px),(max-aspect-ratio:4/5)')
+  function steam() {
+    const width = mist.width,
+      height = mist.height
+    const t = seconds * 7
+    const portrait = portraitMode.matches
+    for (let y = 0; y < height; y++) {
+      const v = y / height
+      for (let x = 0; x < width; x++) {
+        const u = x / width
+        const a = sample(x, y + t * 0.65)
+        const b = sample(y + t * 0.39, x + 81)
+        const curls = sample(x * 1.6 + 36 * a, y * 1.1 + t + 38 * b)
+        const detail = sample(x * 3 + 29 * b, y * 2.7 + t * 1.7 + 44 * a)
+        const density = Math.min(1, Math.max(0, 0.38 + curls * 0.61 + detail * 0.2))
+        const wall = portrait ? v : u
+        const edge = 1 - smooth(Math.min(1, Math.max(0, (wall - 0.32) / 0.25)))
+        const strength = 48 + 105 * edge + 42 * Math.pow(Math.abs(wall * 2 - 1), 10)
+        const i = (y * width + x) * 4
+        vapor.data[i] = 250
+        vapor.data[i + 1] = 246
+        vapor.data[i + 2] = 230
+        vapor.data[i + 3] = strength * density * density
       }
-    fog.globalAlpha = 1.5 / Math.sqrt(n)
-    fog.drawImage(octave, 0, 0, 384, 384)
+    }
+    fog.putImageData(vapor, 0, 0)
+    ctx!.drawImage(mist, 0, 0, w, h)
   }
 
   // A single bead sprite, with an inverted reflection, shadow and a glint.
@@ -58,20 +116,48 @@ export function condensation(main: HTMLElement) {
   function prepare() {
     w = main.clientWidth
     h = main.clientHeight
+    mist.width = Math.round(230 * Math.min(w / h, 1))
+    mist.height = Math.round(230 * Math.min(h / w, 1))
+    vapor = fog.createImageData(mist.width, mist.height)
     const scale = Math.min(2, devicePixelRatio, 1900 / Math.max(w, h))
     canvas.width = still.width = Math.round(w * scale)
     canvas.height = still.height = Math.round(h * scale)
+    tw = tablet.clientWidth
+    th = tablet.clientHeight
+    tablet.width = beads.width = tw * 2
+    tablet.height = beads.height = th * 2
+    screenGlass.setTransform(2, 0, 0, 2, 0, 0)
+    film.setTransform(2, 0, 0, 2, 0, 0)
+    const haze = film.createRadialGradient(tw * 0.45, th * 0.58, 0, tw * 0.45, th * 0.58, tw * 0.69)
+    haze.addColorStop(0, '#eaffff00')
+    haze.addColorStop(0.58, '#def6f31a')
+    haze.addColorStop(1, '#def6f368')
+    film.fillStyle = haze
+    film.fillRect(0, 0, tw, th)
+    for (let i = 0; i < (tw * th) / 250; i++) {
+      const x = Math.random() * tw
+      const y = Math.random() * th
+      const r = 0.7 + Math.random() ** 6 * 4.7
+      film.drawImage(bead, x - r, y - r, 2 * r, (2 + Math.random() * 0.65) * r)
+    }
     ctx!.setTransform(scale, 0, 0, scale, 0, 0)
     glass.setTransform(scale, 0, 0, scale, 0, 0)
-    for (let i = 0; i < (w * h) / 600; i++) {
+    for (let i = 0; i < (w * h) / 450; i++) {
       const x = Math.random() * w,
         y = Math.random() * h
+      if (
+        (w > h ? x > w * 0.45 && x < w * 0.94 : y > h * 0.49 && x > w * 0.1 && x < w * 0.9) &&
+        Math.random() > 0.13
+      )
+        continue
       const r = 0.55 + Math.random() ** 5 * 3.6
       glass.globalAlpha = 0.4 + Math.random() * 0.55
       glass.drawImage(bead, x - r, y - r, 2 * r, r * (2 + 0.55 * Math.random()))
     }
     tracks = Array.from({ length: 8 }, (_, i) => ({
-      x: w * (i % 2 ? 0.95 + Math.random() * 0.04 : 0.018 + Math.random() * 0.058),
+      x:
+        w *
+        (i % 2 ? 0.95 + Math.random() * 0.04 : (w > h && i % 4 === 0 ? 0.37 : 0.01) + Math.random() * 0.065),
       y: h * Math.random() * 0.68,
       length: h * (0.12 + Math.random() * 0.2),
       period: 13 + Math.random() * 12,
@@ -81,23 +167,21 @@ export function condensation(main: HTMLElement) {
   }
   function paint() {
     ctx!.clearRect(0, 0, w, h)
-    ctx!.globalAlpha = 0.64
-    ctx!.drawImage(
-      mist,
-      -0.18 * w + Math.sin(seconds * 0.12) * w * 0.045,
-      -0.22 * h + Math.cos(seconds * 0.16) * h * 0.1,
-      w * 1.35,
-      h * 1.4,
-    )
-    ctx!.globalAlpha = 0.38
-    ctx!.drawImage(
-      mist,
-      -0.1 * w - Math.cos(seconds * 0.15) * w * 0.07,
-      -0.2 * h - Math.sin(seconds * 0.18) * h * 0.14,
-      w * 1.3,
-      h * 1.5,
-    )
     ctx!.globalAlpha = 1
+    steam()
+    screenGlass.clearRect(0, 0, tw, th)
+    screenGlass.globalAlpha = 0.68
+    screenGlass.drawImage(mist, 0, 0, mist.width * 0.55, mist.height * 0.65, 0, 0, tw, th)
+    screenGlass.globalAlpha = 1
+    screenGlass.drawImage(beads, 0, 0, tw, th)
+    for (const [i, position] of [0.12, 0.36, 0.73, 0.9].entries()) {
+      const phase = (seconds / (9 + i * 1.7) + 0.27 * i) % 1
+      const y = th * (0.06 + 0.84 * smooth(phase))
+      const x = tw * position + Math.sin(y * 0.08) * 1.3
+      screenGlass.globalAlpha = Math.min(phase * 10, 1, (1 - phase) * 10)
+      screenGlass.drawImage(bead, x - 5, y - 7, 10, 14)
+    }
+    ctx!.globalAlpha = 0.86
     ctx!.drawImage(still, 0, 0, w, h)
     for (const { x, y, length, period, phase, r } of tracks) {
       const age = (seconds / period + phase) % 1
