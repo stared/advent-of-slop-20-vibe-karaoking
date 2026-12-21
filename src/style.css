@@ -27,7 +27,7 @@ body[data-room='tokyo'] {
   --width: 62%;
 }
 body[data-room='shower'] {
-  --wall: url('/shower.webp');
+  --wall: url('./assets/shower.webp');
 }
 main {
   position: relative;
@@ -257,7 +257,7 @@ form,
   background-image: url('/tokyo.webp');
 }
 #booths [data-room='shower'] {
-  background-image: url('/shower.webp');
+  background-image: url('./assets/shower.webp');
 }
 #booths [aria-pressed='true'] {
   border: 2px solid var(--accent);
@@ -395,7 +395,7 @@ form button:hover,
     --width: 81%;
   }
   body[data-room='shower'] {
-    --wall: url('/shower-portrait.webp');
+    --wall: url('./assets/shower-portrait.webp');
   }
   main {
     height: max(586px, calc(100svh - var(--bar)));
